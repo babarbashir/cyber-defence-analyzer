@@ -1,0 +1,34 @@
+# ==============================================================================
+# CYBER DEFENSE SYSTEM - COMPREHENSIVE INCIDENT TEST SUITE
+# Simulated multi-stage intrusion timeline: Recon -> Web Exploit -> SSH Compromise -> Post-Exploit
+# Attacker Source IP: 192.0.2.105
+# ==============================================================================
+
+# STAGE 1: RECONNAISSANCE & SCANNING (Web server access logs)
+192.0.2.105 - - [12/Jun/2026:08:30:01 +0300] "GET /robots.txt HTTP/1.1" 200 150 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
+192.0.2.105 - - [12/Jun/2026:08:30:05 +0300] "GET /.env HTTP/1.1" 404 15 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
+192.0.2.105 - - [12/Jun/2026:08:30:08 +0300] "GET /.git/HEAD HTTP/1.1" 404 15 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
+192.0.2.105 - - [12/Jun/2026:08:30:12 +0300] "GET /phpmyadmin/index.php HTTP/1.1" 404 15 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
+192.0.2.105 - - [12/Jun/2026:08:30:20 +0300] "GET /wp-login.php HTTP/1.1" 404 15 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
+
+# STAGE 2: WEB APPLICATION EXPLOITATION (SQLi & Path Traversal)
+192.0.2.105 - - [12/Jun/2026:08:31:45 +0300] "GET /login.php?user=admin%27%20OR%20%271%27%3D%271 HTTP/1.1" 200 4502 "http://defense-site.local/login" "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
+192.0.2.105 - - [12/Jun/2026:08:32:10 +0300] "GET /download.php?file=../../../../etc/passwd HTTP/1.1" 200 2405 "http://defense-site.local/download" "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
+
+# STAGE 3: HOST ACCESS BRUTE-FORCE & COMPROMISE (SSH Auth Logs)
+Jun 12 08:34:01 defense-server sshd[32104]: Invalid user admin from 192.0.2.105 port 49210 ssh2
+Jun 12 08:34:03 defense-server sshd[32104]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.0.2.105  user=admin
+Jun 12 08:34:05 defense-server sshd[32104]: Failed password for invalid user admin from 192.0.2.105 port 49210 ssh2
+Jun 12 08:34:10 defense-server sshd[32108]: Failed password for root from 192.0.2.105 port 49212 ssh2
+Jun 12 08:34:15 defense-server sshd[32112]: Failed password for root from 192.0.2.105 port 49214 ssh2
+Jun 12 08:34:22 defense-server sshd[32116]: Failed password for root from 192.0.2.105 port 49216 ssh2
+Jun 12 08:34:30 defense-server sshd[32120]: Accepted password for root from 192.0.2.105 port 49220 ssh2
+Jun 12 08:34:31 defense-server sshd[32120]: session opened for user root by (uid=0)
+
+# STAGE 4: POST-EXPLOITATION / SUSPICIOUS HOST PRIVILEGES (Auth & Shell Activity)
+Jun 12 08:35:12 defense-server sudo[32145]:     root : TTY=pts/1 ; PWD=/root ; USER=root ; COMMAND=/usr/bin/apt-get update
+Jun 12 08:35:45 defense-server sudo[32148]:     root : TTY=pts/1 ; PWD=/root ; USER=root ; COMMAND=/usr/sbin/useradd -m -s /bin/bash backdoorguy
+Jun 12 08:35:50 defense-server sudo[32148]:     root : TTY=pts/1 ; PWD=/root ; USER=root ; COMMAND=/usr/sbin/usermod -aG sudo backdoorguy
+Jun 12 08:36:10 defense-server sudo[32155]:     root : TTY=pts/1 ; PWD=/root ; USER=root ; COMMAND=/usr/bin/systemctl stop ufw
+Jun 12 08:36:15 defense-server sudo[32155]:     root : TTY=pts/1 ; PWD=/root ; USER=root ; COMMAND=/usr/bin/systemctl stop iptables
+Jun 12 08:38:02 defense-server sshd[32120]: session closed for user root

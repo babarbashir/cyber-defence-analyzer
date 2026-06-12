@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyber Defense Operations Center - Multi-Agent Dashboard</title>
+    <!-- Google Fonts: Outfit & Space Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom styling -->
+    <link rel="stylesheet" href="/frontend/styles.css">
+    <!-- Marked.js for Markdown parsing -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+    <div class="cyber-grid-overlay"></div>
+    
+    <!-- Top Header -->
+    <header class="main-header">
+        <div class="logo-area">
+            <div class="logo-pulse"></div>
+            <h1>CYBER DEFENSE <span class="accent-text">SYSTEM</span></h1>
+            <span class="badge">CDOC-V1.0</span>
+        </div>
+        <div class="header-status">
+            <div class="status-item">
+                <span class="label">System Mode:</span>
+                <span id="env-mode" class="value mode-badge simulation">SIMULATION</span>
+            </div>
+            <div class="status-item">
+                <span class="label">Status:</span>
+                <span id="system-status" class="value status-ok"><i class="fa-solid fa-circle-check"></i> Operational</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Dashboard Container -->
+    <main class="dashboard-container">
+        
+        <!-- Left Panel: Control & Upload -->
+        <section class="panel control-panel">
+            <div class="panel-header">
+                <h2><i class="fa-solid fa-sliders"></i> Input & Controls</h2>
+            </div>
+            
+            <div class="panel-body">
+                <!-- Log Ingest Section -->
+                <div class="control-group">
+                    <label class="control-label">Ingest Security Logs</label>
+                    <div id="drop-zone" class="drop-zone">
+                        <i class="fa-solid fa-cloud-arrow-up drop-icon"></i>
+                        <p class="drop-text">Drag & Drop log file here or click to browse</p>
+                        <input type="file" id="file-input" accept=".log,.txt,.csv" style="display: none;">
+                    </div>
+                </div>
+
+                <!-- Sample Logs Section -->
+                <div class="control-group">
+                    <label class="control-label">Load Sample Incidents</label>
+                    <div class="sample-buttons">
+                        <button class="btn btn-secondary" onclick="loadSample('ssh')">
+                            <i class="fa-solid fa-terminal"></i> SSH Brute Force
+                        </button>
+                        <button class="btn btn-secondary" onclick="loadSample('web')">
+                            <i class="fa-solid fa-globe"></i> Nginx Web Exploit
+                        </button>
+                        <button class="btn btn-secondary" onclick="loadSample('network')">
+                            <i class="fa-solid fa-network-wired"></i> Network Port Scan
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Text Area Input -->
+                <div class="control-group">
+                    <label class="control-label">Raw Log Contents</label>
+                    <textarea id="log-text" placeholder="Paste raw security logs here or upload a file..."></textarea>
+                </div>
+
+                <!-- Action Button -->
+                <button id="analyze-btn" class="btn btn-primary btn-block">
+                    <i class="fa-solid fa-shield-halved"></i> Execute Agent Analysis
+                </button>
+            </div>
+        </section>
+
+        <!-- Right Panel: Operations & Reports -->
+        <div class="ops-column">
+            
+            <!-- Top Stats -->
+            <div class="stats-row">
+                <div class="stat-card">
+                    <div class="stat-icon threat-lvl-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                    <div class="stat-details">
+                        <span class="stat-title">Threat Severity</span>
+                        <h3 id="stat-severity" class="stat-val text-muted">Awaiting...</h3>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon anomalies-icon"><i class="fa-solid fa-bug-slash"></i></div>
+                    <div class="stat-details">
+                        <span class="stat-title">Anomalies Detected</span>
+                        <h3 id="stat-anomalies" class="stat-val">0</h3>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon logs-icon"><i class="fa-solid fa-clipboard-list"></i></div>
+                    <div class="stat-details">
+                        <span class="stat-title">Log Format</span>
+                        <h3 id="stat-log-type" class="stat-val">None</h3>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon timer-icon"><i class="fa-solid fa-stopwatch"></i></div>
+                    <div class="stat-details">
+                        <span class="stat-title">Analysis Status</span>
+                        <h3 id="stat-status" class="stat-val text-muted">Idle</h3>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Agent Collaboration Flow -->
+            <section class="panel graph-panel">
+                <div class="panel-header">
+                    <h2><i class="fa-solid fa-diagram-project"></i> Agent Collaboration Graph (SMART-COMPASS)</h2>
+                </div>
+                <div class="panel-body">
+                    <div class="agent-graph">
+                        
+                        <!-- Ingest Node -->
+                        <div id="node-ingest" class="agent-node">
+                            <div class="node-glow"></div>
+                            <div class="node-avatar"><i class="fa-solid fa-file-import"></i></div>
+                            <span class="node-name">1. Ingest Agent</span>
+                            <span class="node-status-badge">Idle</span>
+                        </div>
+
+                        <div class="graph-connector" id="conn-ingest-detect">
+                            <div class="connector-pulse"></div>
+                        </div>
+
+                        <!-- Detect Node -->
+                        <div id="node-detect" class="agent-node">
+                            <div class="node-glow"></div>
+                            <div class="node-avatar"><i class="fa-solid fa-eye"></i></div>
+                            <span class="node-name">2. Detect Agent</span>
+                            <span class="node-status-badge">Idle</span>
+                        </div>
+
+                        <div class="graph-connector" id="conn-detect-classify">
+                            <div class="connector-pulse"></div>
+                        </div>
+
+                        <!-- Classify Node -->
+                        <div id="node-classify" class="agent-node">
+                            <div class="node-glow"></div>
+                            <div class="node-avatar"><i class="fa-solid fa-tags"></i></div>
+                            <span class="node-name">3. Classify Agent</span>
+                            <span class="node-status-badge">Idle</span>
+                        </div>
+
+                        <div class="graph-connector" id="conn-classify-report">
+                            <div class="connector-pulse"></div>
+                        </div>
+
+                        <!-- Report Node -->
+                        <div id="node-report" class="agent-node">
+                            <div class="node-glow"></div>
+                            <div class="node-avatar"><i class="fa-solid fa-file-shield"></i></div>
+                            <span class="node-name">4. Report Agent</span>
+                            <span class="node-status-badge">Idle</span>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- Bottom Row: Terminal Console & Markdown Report -->
+            <div class="bottom-split">
+                
+                <!-- Terminal Console Logs -->
+                <section class="panel console-panel">
+                    <div class="panel-header">
+                        <h2><i class="fa-solid fa-terminal"></i> Live Agent Reasoning Console</h2>
+                        <div class="console-actions">
+                            <span class="console-indicator"><i class="fa-solid fa-circle-dot blink"></i> LIVE FEED</span>
+                        </div>
+                    </div>
+                    <div class="panel-body console-body" id="console-logs">
+                        <div class="console-line system-line">
+                            <span class="timestamp">[00:00:00]</span>
+                            <span class="source">[SYSTEM]</span>
+                            <span class="msg">Awaiting log ingestion... Upload a log file or select a sample to begin.</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Markdown Security Report -->
+                <section class="panel report-panel">
+                    <div class="panel-header">
+                        <h2><i class="fa-solid fa-shield-heart"></i> Incident Security Assessment</h2>
+                        <button id="download-report-btn" class="btn btn-secondary btn-sm" style="display: none;">
+                            <i class="fa-solid fa-download"></i> Download Report
+                        </button>
+                    </div>
+                    <div class="panel-body report-body" id="report-view">
+                        <div class="empty-report-state">
+                            <i class="fa-solid fa-shield-halved security-shield"></i>
+                            <h3>Report Not Generated</h3>
+                            <p>Once the agent collaboration workflow is executed, the final Incident Assessment Report will be compiled and displayed here.</p>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <footer class="main-footer">
+        <p>&copy; 2026 Cyber Defense Operations Center. Built with LangGraph, FastAPI, and Vanilla CSS.</p>
+    </footer>
+
+    <!-- App Logic -->
+    <script src="/frontend/app.js"></script>
+</body>
+</html>
